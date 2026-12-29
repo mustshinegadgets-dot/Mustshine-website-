@@ -4,6 +4,7 @@
     { "path": "/repairs", "title": "Repair guidance" },
     { "path": "/check-before-you-pay", "title": "Check before you pay" },
     { "path": "/devices", "title": "Devices" },
+    { "path": "/devices/:id", "title": "Device details" },
     { "path": "/request", "title": "Request a gadget" },
     { "path": "/admin", "title": "Staff inventory" }
   ]
