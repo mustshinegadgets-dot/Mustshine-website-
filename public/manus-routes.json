@@ -2,6 +2,7 @@
   "routes": [
     { "path": "/", "title": "Mustshine Gadgets" },
     { "path": "/repairs", "title": "Repair guidance" },
+    { "path": "/repairs/:slug", "title": "Repair problem" },
     { "path": "/check-before-you-pay", "title": "Check before you pay" },
     { "path": "/devices", "title": "Devices" },
     { "path": "/devices/:id", "title": "Device details" },
