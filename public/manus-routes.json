@@ -1,0 +1,10 @@
+{
+  "routes": [
+    { "path": "/", "title": "Mustshine Gadgets" },
+    { "path": "/repairs", "title": "Repair guidance" },
+    { "path": "/check-before-you-pay", "title": "Check before you pay" },
+    { "path": "/devices", "title": "Devices" },
+    { "path": "/request", "title": "Request a gadget" },
+    { "path": "/admin", "title": "Staff inventory" }
+  ]
+}
