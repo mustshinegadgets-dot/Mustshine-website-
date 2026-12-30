@@ -1,4 +1,5 @@
 import { db } from './supabase'
+import { whatsappLink } from './contact'
 
 export type PublicModel = {
   brand: string | null
@@ -175,6 +176,6 @@ export function displayModel(unit: Pick<PublicUnit, 'model'>) {
 
 export function whatsappForUnit(unit: Pick<PublicUnit, 'ref' | 'model'>) {
   const model = displayModel(unit)
-  const text = `Hi Mustshine, I want to ask about ${model} unit ${unit.ref}. Is it still available?`
-  return `https://wa.me/2348066025051?text=${encodeURIComponent(text)}`
+  const text = `Hi Musthine, I want to ask about ${model} unit ${unit.ref}. Is it still available?`
+  return whatsappLink(text)
 }
