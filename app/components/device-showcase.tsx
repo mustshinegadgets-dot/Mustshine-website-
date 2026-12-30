@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties, type PointerEvent } from 'react'
 import { DeviceIllustration } from './device-illustration'
+import Phone3D from './phone-3d'
 import type { ShowcaseKind } from '../../lib/device-visual'
 
 const categories: { kind: ShowcaseKind; name: string; descriptor: string; mark: string }[] = [
@@ -61,7 +62,7 @@ export default function DeviceShowcase() {
       <div className="showcase-stage-index" aria-hidden="true">{item.mark}</div>
       <div className="showcase-device-shadow" aria-hidden="true" />
       <div className={`showcase-device showcase-device-${item.kind}`} style={productStyle} key={item.kind}>
-        <DeviceIllustration kind={item.kind} view={item.kind === 'phone' && rear ? 'rear' : 'front'} label={`Original illustrative ${item.name.toLowerCase()} product form`} />
+        {item.kind === 'phone' ? <Phone3D view={rear ? 'rear' : 'front'} label="Three-dimensional generic smartphone product model. Drag to rotate the phone." fallback={<DeviceIllustration kind="phone" view={rear ? 'rear' : 'front'} label="Smartphone product illustration" />} /> : <DeviceIllustration kind={item.kind} label={`Original illustrative ${item.name.toLowerCase()} product form`} />}
       </div>
       <div className="showcase-caption"><span>EXPLORE THE RANGE</span><strong>{item.name}</strong><p>{item.descriptor}</p></div>
       {item.kind === 'phone' && <button className="showcase-turn" type="button" onClick={() => setRear(value => !value)} aria-label={`Show phone ${rear ? 'front' : 'rear'} view`}><span aria-hidden="true">↻</span> {rear ? 'Front view' : 'Rear view'}</button>}
@@ -73,6 +74,5 @@ export default function DeviceShowcase() {
       </div>
       <button className="showcase-play" type="button" disabled={reduced} aria-pressed={paused} onClick={() => setPaused(value => !value)}>{reduced ? 'Motion reduced' : paused ? 'Play showcase' : 'Pause showcase'} <span aria-hidden="true">{paused || reduced ? '▶' : 'Ⅱ'}</span></button>
     </div>
-    <p className="showcase-note">Illustrative product forms. Current stock and exact device details live in the device shelf.</p>
   </div>
 }

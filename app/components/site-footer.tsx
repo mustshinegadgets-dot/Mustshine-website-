@@ -5,7 +5,7 @@ export default function SiteFooter() {
   return <footer className="site-footer">
     <div className="site-footer-main">
       <div className="site-footer-intro">
-        <p className="site-footer-wordmark">MUSTHINE <span>GADGETS</span></p>
+        <img className="site-footer-logo" src="/mustshine-logo.png" alt="Mustshine Gadgets" width="656" height="176" loading="lazy" />
         <p>Gadget help, made clear.</p>
       </div>
       <div className="site-footer-column">

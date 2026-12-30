@@ -9,7 +9,7 @@ type SiteHeaderProps = {
 export default function SiteHeader({ actionHref = generalWhatsappLink, actionLabel = 'WhatsApp us' }: SiteHeaderProps) {
   return <header className="topbar site-topbar">
     <Link className="site-brand" href="/" aria-label="Musthine Gadgets home">
-      <img src="/musthine-logo.svg" alt="Musthine Gadgets" width="160" height="32" />
+      <img src="/mustshine-logo.png" alt="Mustshine Gadgets" width="656" height="176" />
     </Link>
     <nav className="topnav site-nav" aria-label="Main navigation">
       <Link href="/devices">Devices</Link>
