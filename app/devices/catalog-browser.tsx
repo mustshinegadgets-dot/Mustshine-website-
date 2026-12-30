@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { displayModel, formatPrice, PublicUnit } from '../../lib/catalog'
+import { whatsappLink } from '../../lib/contact'
 
 function label(value: string | null) {
   if (!value) return null
@@ -46,11 +47,11 @@ export default function CatalogBrowser({ units, failed }: { units: PublicUnit[];
   }, [condition, query, units])
 
   if (failed) {
-    return <div className="catalog-empty catalog-error"><p className="kicker">A quick pause</p><h2>We couldn’t load the live stock.</h2><p>Send us what you’re looking for on WhatsApp and we’ll check the current shelf.</p><a className="primary-button" href="https://wa.me/2348066025051?text=Hi%20Mustshine%2C%20please%20help%20me%20find%20a%20device.">Ask on WhatsApp <span aria-hidden="true">↗</span></a></div>
+    return <div className="catalog-empty catalog-error"><p className="kicker">A quick pause</p><h2>We couldn’t load the live stock.</h2><p>Send us what you’re looking for on WhatsApp and we’ll check the current shelf.</p><a className="primary-button" href={whatsappLink('Hi Musthine, please help me find a device.')}>Ask on WhatsApp <span aria-hidden="true">↗</span></a></div>
   }
 
   if (!units.length) {
-    return <div className="catalog-empty"><p className="kicker">No units published yet</p><h2>The next exact device will appear here.</h2><p>We only show a phone after its photos, condition, battery and tests have been recorded. If you need something now, request it and we’ll check.</p><div className="empty-actions"><Link className="primary-button" href="/request">Request a gadget <span aria-hidden="true">↗</span></Link><a className="text-link" href="https://wa.me/2348066025051?text=Hi%20Mustshine%2C%20what%20devices%20do%20you%20have%20available%3F">Ask what is available <span aria-hidden="true">↗</span></a></div></div>
+    return <div className="catalog-empty"><p className="kicker">No units published yet</p><h2>The next exact device will appear here.</h2><p>We only show a phone after its photos, condition, battery and tests have been recorded. If you need something now, request it and we’ll check.</p><div className="empty-actions"><Link className="primary-button" href="/request">Request a gadget <span aria-hidden="true">↗</span></Link><a className="text-link" href={whatsappLink('Hi Musthine, what devices do you have available?')}>Ask what is available <span aria-hidden="true">↗</span></a></div></div>
   }
 
   return <>

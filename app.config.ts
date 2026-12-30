@@ -1,3 +1,3 @@
 export default {
-  logoUrl: './public/mustshine-logo.png',
+  logoUrl: './public/musthine-logo.svg',
 }

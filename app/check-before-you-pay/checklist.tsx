@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { PhoneCheckStep, phoneCheckSteps } from '../../lib/phone-check'
+import { whatsappLink } from '../../lib/contact'
 
 type Answer = 'pass' | 'fail' | 'unsure'
 type Answers = Record<string, Answer>
@@ -12,17 +13,17 @@ function Recommendation({ answers, restart }: { answers: Answers; restart: () =>
   const unsure = Object.values(answers).includes('unsure')
   const result = failed ? 'walk' : unsure ? 'questions' : 'go'
   const whatsappText = failed
-    ? 'Hi Mustshine, I checked a used iPhone and found some problems. I want to ask questions before paying.'
+    ? 'Hi Musthine, I checked a used iPhone and found some problems. I want to ask questions before paying.'
     : unsure
-      ? 'Hi Mustshine, I am checking a used iPhone and could not confirm everything. Can you help me with the questions?'
-      : 'Hi Mustshine, I checked a used iPhone and want to confirm a few things before paying.'
+      ? 'Hi Musthine, I am checking a used iPhone and could not confirm everything. Can you help me with the questions?'
+      : 'Hi Musthine, I checked a used iPhone and want to confirm a few things before paying.'
   const content = result === 'walk'
     ? { label: 'Walk away for now', title: 'Do not rush the payment.', body: 'At least one important check raised a concern. Ask the seller to resolve it and show you the result, or walk away.' }
     : result === 'questions'
-      ? { label: 'Ask more questions', title: 'You need a clearer answer first.', body: 'You could not confirm every check. Ask the seller for the missing information, or send the details to Mustshine before paying.' }
+      ? { label: 'Ask more questions', title: 'You need a clearer answer first.', body: 'You could not confirm every check. Ask the seller for the missing information, or send the details to Musthine before paying.' }
       : { label: 'Go ahead carefully', title: 'The basic checks look good.', body: 'These checks passed, but they are not a warranty. Confirm the price, accessories, return terms and the phone’s condition before handing over money.' }
 
-  return <section className={`check-result result-${result}`} aria-live="polite"><p className="kicker">Your result</p><span className="result-label">{content.label}</span><h2>{content.title}</h2><p>{content.body}</p><div className="result-actions"><a className="primary-button" href={`https://wa.me/2348066025051?text=${encodeURIComponent(whatsappText)}`}>Ask Mustshine <span aria-hidden="true">↗</span></a><button className="secondary-button" onClick={restart}>Run the check again <span aria-hidden="true">↻</span></button></div><div className="answer-summary">{phoneCheckSteps.map(step => <span key={step.id} className={answers[step.id]}>{step.title}: {answers[step.id] === 'pass' ? 'Pass' : answers[step.id] === 'fail' ? 'Concern' : 'Unclear'}</span>)}</div></section>
+  return <section className={`check-result result-${result}`} aria-live="polite"><p className="kicker">Your result</p><span className="result-label">{content.label}</span><h2>{content.title}</h2><p>{content.body}</p><div className="result-actions"><a className="primary-button" href={whatsappLink(whatsappText)}>Ask Musthine <span aria-hidden="true">↗</span></a><button className="secondary-button" onClick={restart}>Run the check again <span aria-hidden="true">↻</span></button></div><div className="answer-summary">{phoneCheckSteps.map(step => <span key={step.id} className={answers[step.id]}>{step.title}: {answers[step.id] === 'pass' ? 'Pass' : answers[step.id] === 'fail' ? 'Concern' : 'Unclear'}</span>)}</div></section>
 }
 
 function Step({ step, answer, choose }: { step: PhoneCheckStep; answer?: Answer; choose: (answer: Answer) => void }) {
