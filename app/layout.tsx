@@ -1,6 +1,7 @@
 import './globals.css'
 import './home.css'
 import './premium-experience.css'
+import './navigation.css'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '')
 
