@@ -44,7 +44,6 @@
 .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, .88fr); align-items: center; gap: clamp(38px, 7vw, 100px); padding: clamp(62px, 8vw, 112px) 0 clamp(82px, 10vw, 136px); }
 .home-hero-copy { min-width: 0; }
 .home-eyebrow, .home-kicker { display: flex; align-items: center; gap: 9px; color: var(--home-blue); font-size: 10px; font-weight: 800; letter-spacing: .17em; line-height: 1.4; text-transform: uppercase; }
-.home-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--home-blue); box-shadow: 0 0 0 4px rgb(49 91 188 / 13%); }
 .home-eyebrow-divider { color: #9ca4a2; }
 .home-hero h1 { max-width: 720px; margin: 24px 0 0; color: var(--home-navy); font: 500 clamp(54px, 7.15vw, 102px)/.96 Georgia, 'Times New Roman', serif; letter-spacing: -.065em; }
 .home-hero h1 em, .home-section-head h2 em, .home-inspection h2 em, .home-human h2 em, .home-final-cta h2 em { color: var(--home-blue); font-style: italic; font-weight: 400; }
@@ -169,8 +168,6 @@
 .home-location-map { position: relative; min-height: 220px; overflow: hidden; background: #dce2dd; }
 .home-location-map::before, .home-location-map::after { position: absolute; inset: 0; background: repeating-linear-gradient(26deg, transparent 0 34px, rgb(86 107 104 / 11%) 35px 37px, transparent 38px 69px); content: ''; }
 .home-location-map::after { transform: rotate(54deg) scale(1.25); opacity: .6; }
-.home-map-ring { position: absolute; z-index: 1; top: 50%; left: 50%; width: 98px; height: 98px; border: 1px solid rgb(49 91 188 / 30%); border-radius: 50%; transform: translate(-50%, -50%); }
-.home-map-ring-two { width: 150px; height: 150px; }
 .home-map-road { position: absolute; z-index: 2; top: 50%; left: -12%; width: 130%; height: 17px; border-top: 2px solid #f8f7f1; border-bottom: 2px solid #f8f7f1; background: #bcc8c3; transform: rotate(-24deg); }
 .home-map-road-two { top: 54%; transform: rotate(57deg); }
 .home-map-pin { position: absolute; z-index: 3; top: 50%; left: 50%; display: grid; width: 31px; height: 31px; place-items: center; border: 2px solid white; border-radius: 50% 50% 50% 3px; background: var(--home-blue); color: #fff; font: 700 12px/1 Georgia, serif; box-shadow: 0 5px 15px rgb(23 37 52 / 20%); transform: translate(-50%, -70%) rotate(-45deg); }

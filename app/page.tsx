@@ -1,8 +1,9 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import SiteFooter from './components/site-footer'
 import SiteHeader from './components/site-header'
-import { getAvailableUnits, displayModel, formatPrice } from '../lib/catalog'
+import DeviceShowcase from './components/device-showcase'
+import { DeviceIllustration } from './components/device-illustration'
+import { getAvailableUnits, displayModel, formatPrice, type PublicUnit } from '../lib/catalog'
 import { whatsappLink } from '../lib/contact'
 import { repairFlows } from '../lib/repair-content'
 import { pageMetadata } from '../lib/seo'
@@ -45,26 +46,22 @@ const journeys = [
   },
 ]
 
-const inspectionPoints = [
-  { number: '01', title: 'Battery health', text: 'Open Settings → Battery and review Maximum Capacity and any service message. The menu name can vary by iPhone model and iOS version.' },
-  { number: '02', title: 'Face ID', text: 'Test it several times with the seller present. If it cannot be set up or is unavailable, pause and ask why.' },
-  { number: '03', title: 'Display and True Tone', text: 'Check touch across the whole screen, brightness, colour and True Tone in Display & Brightness where the model supports it.' },
-  { number: '04', title: 'Parts and service history', text: 'On supported models, open Settings → General → About. Read any part history labels and ask for context.' },
-  { number: '05', title: 'Apple Account and Activation Lock', text: 'The seller should erase the phone. Begin setup and stop if it asks for the previous owner’s account.' },
-  { number: '06', title: 'Call and physical condition', text: 'Make a test call, listen to both ends, check buttons and ports, and look closely at the frame and glass.' },
-]
-
-function JourneyMark({ kind }: { kind: string }) {
-  if (kind === 'device') return <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="4" /><path d="M20 10h8M22 37h4" /></svg>
-  if (kind === 'repair') return <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 8a11 11 0 0 0 11 14L24 38a5 5 0 0 1-7-7L33 15A11 11 0 0 0 29 8Z" /><path d="m17 31 7 7" /></svg>
-  if (kind === 'inspect') return <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="12" /><path d="m30 30 10 10M16 21l4 4 7-8" /></svg>
-  return <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7v34M7 24h34" /><circle cx="24" cy="24" r="18" /></svg>
+function JourneyArtwork({ kind, unit }: { kind: string; unit?: PublicUnit }) {
+  const photo = unit?.media.find(item => item.view === 'front')?.url ?? unit?.media.find(item => item.url)?.url
+  if (kind === 'device') return photo
+    ? <img className="path-device-photo" src={photo} alt={`${displayModel(unit)} from current live inventory`} loading="lazy" />
+    : <DeviceIllustration kind="phone" label="Illustrative smartphone device form" />
+  if (kind === 'repair') return <div className="path-repair-art" aria-hidden="true"><DeviceIllustration kind="phone" focus="screen" label="Phone screen service illustration" /><span className="repair-tool"><i /><b /></span><span className="repair-art-rule" /></div>
+  if (kind === 'inspect') return <DeviceIllustration kind="phone" view="rear" focus="camera" label="Phone camera inspection illustration" />
+  return <div className="path-request-art" aria-hidden="true"><DeviceIllustration kind="laptop" /><DeviceIllustration kind="watch" /><DeviceIllustration kind="audio" /></div>
 }
 
 export default async function Home() {
   const { units, failed } = await getAvailableUnits()
   const featuredUnits = units.slice(0, 3)
   const featuredRepairs = repairFlows.slice(0, 4)
+  const firstUnit = featuredUnits[0]
+  const journeyItems = journeys.map(journey => ({ ...journey, unit: journey.kind === 'device' ? firstUnit : undefined }))
   const swapLink = whatsappLink('Hi Musthine, I want to ask about selling or swapping my device.')
   const supportLink = whatsappLink('Hi Musthine, I need help choosing my next device.')
 
@@ -73,7 +70,7 @@ export default async function Home() {
 
     <section className="home-hero" id="start" aria-labelledby="home-heading">
       <div className="home-hero-copy">
-        <p className="home-eyebrow"><span className="home-live-dot" /> MUSTHINE GADGETS <span className="home-eyebrow-divider">·</span> IKEJA, LAGOS</p>
+        <p className="home-eyebrow">MUSTHINE GADGETS <span className="home-eyebrow-divider">/</span> IKEJA, LAGOS</p>
         <h1 id="home-heading">Technology should feel <em>this simple.</em></h1>
         <p className="home-hero-lede">Discover quality devices, get repairs you can trust, and make your next technology purchase with confidence.</p>
         <div className="home-hero-actions">
@@ -87,29 +84,18 @@ export default async function Home() {
           <Link href="/check-before-you-pay">Used-device check <span aria-hidden="true">↗</span></Link>
         </div>
       </div>
-      <div className="home-hero-visual">
-        <div className="home-hero-photo">
-          <Image src="/architecture-city-view.jpg" alt="A calm apartment interior beside a large window overlooking city buildings" fill priority sizes="(max-width: 760px) 100vw, 48vw" />
-          <div className="home-photo-shade" />
-          <span className="home-photo-coordinate">06°36′N · 03°20′E</span>
-          <div className="home-photo-caption"><span>START WITH WHAT YOU NEED</span><strong>A better next step is close.</strong></div>
-        </div>
-        <div className="home-hero-stamp"><span>CV</span><p>Computer Village<br /><strong>Ikeja, Lagos</strong></p><span className="home-stamp-arrow" aria-hidden="true">↗</span></div>
-      </div>
+      <div className="home-hero-showcase"><DeviceShowcase /></div>
     </section>
 
     <section className="home-journeys" id="journeys" aria-labelledby="journeys-heading">
-      <div className="home-section-head">
-        <div><p className="home-kicker">A clear place to begin</p><h2 id="journeys-heading">What brings you <em>here?</em></h2></div>
-        <p className="home-section-note">Choose a path. We’ll keep the next step clear.</p>
+      <div className="path-section-heading">
+        <div><p className="home-kicker">Four ways we can help</p><h2 id="journeys-heading">Start with the thing <em>you need.</em></h2></div>
+        <p className="home-section-note">Good guidance starts in the right place. Choose a path and see the next step clearly.</p>
       </div>
-      <div className="home-journey-grid">
-        {journeys.map((journey) => <Link className={`home-journey home-journey-${journey.kind}`} href={journey.href} key={journey.number}>
-          <span className="home-journey-top"><span className="home-journey-number">{journey.number}</span><span className="home-journey-mark"><JourneyMark kind={journey.kind} /></span></span>
-          <span className="home-journey-label">{journey.label}</span>
-          <strong>{journey.title}</strong>
-          <span className="home-journey-body">{journey.body}</span>
-          <span className="home-journey-next">See what happens next <span aria-hidden="true">↗</span></span>
+      <div className="path-editorial-grid">
+        {journeyItems.map((journey) => <Link className={`path-panel path-panel-${journey.kind}`} href={journey.href} key={journey.number}>
+          <div className="path-panel-copy"><span className="path-panel-index">{journey.number} <i>/</i> {journey.label}</span><strong>{journey.title}</strong><span className="path-panel-body">{journey.body}</span><span className="path-panel-cta">Explore this path <b aria-hidden="true">↗</b></span></div>
+          <div className="path-panel-art"><JourneyArtwork kind={journey.kind} unit={journey.unit} /></div>
         </Link>)}
       </div>
       <p className="home-swap-note">Thinking of a change? <a href={swapLink}>Ask about a device swap or selling yours on WhatsApp <span aria-hidden="true">↗</span></a></p>
@@ -137,8 +123,8 @@ export default async function Home() {
     </section>
 
     <section className="home-inspection" aria-labelledby="inspection-heading">
-      <div className="home-inspection-intro"><p className="home-kicker home-kicker-light">Before a used-device handover</p><h2 id="inspection-heading">Confidence comes from <em>knowing.</em></h2><p>Take a moment with the phone in front of you. Check the details and ask about anything you can’t confirm.</p><Link className="home-button home-button-light" href="/check-before-you-pay">Run the full used iPhone check <span aria-hidden="true">↗</span></Link><span className="home-inspection-note">A guide for buyers. No inspection result is assumed.</span></div>
-      <div className="home-inspection-list">{inspectionPoints.map(point => <details className="home-inspection-item" key={point.number}><summary><span className="home-inspection-number">{point.number}</span><strong>{point.title}</strong><span className="home-inspection-toggle" aria-hidden="true">+</span></summary><p>{point.text}</p></details>)}</div>
+      <div className="home-inspection-intro"><p className="home-kicker home-kicker-light">Before a used-device handover</p><h2 id="inspection-heading">Confidence comes from <em>knowing.</em></h2><p>Follow a simple guided check with the phone in front of you. Record what you can confirm, and what still needs a closer look.</p><Link className="home-button home-button-light" href="/check-before-you-pay">Start the 7-step phone check <span aria-hidden="true">↗</span></Link><span className="home-inspection-note">Buyer guidance, not a professional diagnostic certification.</span></div>
+      <div className="home-inspection-list">{['Screen and touch', 'Buttons and cameras', 'Charging and sound', 'Frame, battery and features'].map((point, index) => <div className="home-inspection-item" key={point}><span className="home-inspection-number">0{index + 1}</span><strong>{point}</strong><span className="home-inspection-toggle" aria-hidden="true">↗</span></div>)}</div>
     </section>
 
     <section className="home-repairs" aria-labelledby="repairs-heading">
@@ -149,7 +135,7 @@ export default async function Home() {
 
     <section className="home-human" aria-labelledby="human-heading">
       <div className="home-human-heading"><p className="home-kicker">A real person, a clear answer</p><h2 id="human-heading">Good service should feel <em>personal.</em></h2><p>Honest recommendations start with listening. Ask a question, talk through what you need, or bring the device to Musthine in Computer Village.</p><a className="home-text-link" href={supportLink}>Talk to the team on WhatsApp <span aria-hidden="true">↗</span></a></div>
-      <div className="home-location-card"><div className="home-location-map" aria-hidden="true"><span className="home-map-ring home-map-ring-one" /><span className="home-map-ring home-map-ring-two" /><span className="home-map-road home-map-road-one" /><span className="home-map-road home-map-road-two" /><span className="home-map-pin">M</span><span className="home-map-coordinates">COMPUTER VILLAGE<br />IKEJA · LAGOS</span></div><div className="home-location-copy"><span className="home-location-label">COME BY</span><h3>Let’s make the next step clear.</h3><p>No 7 Otigba Street<br />Computer Village, Ikeja, Lagos</p><a href="https://maps.google.com/?q=No+7+Otigba+Street%2C+Computer+Village%2C+Ikeja%2C+Lagos">Get directions <span aria-hidden="true">↗</span></a></div></div>
+      <div className="home-location-card"><div className="home-location-map" aria-hidden="true"><span className="home-map-road home-map-road-one" /><span className="home-map-road home-map-road-two" /><span className="home-map-pin">M</span><span className="home-map-coordinates">COMPUTER VILLAGE<br />IKEJA · LAGOS</span></div><div className="home-location-copy"><span className="home-location-label">COME BY</span><h3>Let’s make the next step clear.</h3><p>No 7 Otigba Street<br />Computer Village, Ikeja, Lagos</p><a href="https://maps.google.com/?q=No+7+Otigba+Street%2C+Computer+Village%2C+Ikeja%2C+Lagos">Get directions <span aria-hidden="true">↗</span></a></div></div>
     </section>
 
     <section className="home-final-cta" aria-labelledby="final-heading">

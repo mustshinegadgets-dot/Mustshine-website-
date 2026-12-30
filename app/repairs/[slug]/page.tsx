@@ -21,7 +21,7 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ s
   if (!flow) notFound()
   return <main className="site-shell repair-detail-page">
     <SiteHeader />
-    <section className="repair-detail-intro"><Link className="back-link" href="/repairs">← All repair problems</Link><p className="kicker"><span className="kicker-dot" /> Repair guidance</p><h1>{flow.title} <em>problem?</em></h1><p className="hero-lede">{flow.intro}</p></section>
+    <section className="repair-detail-intro"><Link className="back-link" href="/repairs">← All repair problems</Link><p className="kicker">Repair guidance / {flow.title}</p><h1>{flow.title} <em>problem?</em></h1><p className="hero-lede">{flow.intro}</p></section>
     <RepairFlowView flow={flow} />
     <SiteFooter />
   </main>
