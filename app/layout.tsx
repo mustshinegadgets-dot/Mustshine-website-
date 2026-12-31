@@ -17,7 +17,6 @@ import {
 } from '../lib/site'
 
 const siteUrl = getSiteUrl()
-const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim()
 const gaMeasurementId = process.env.NEXT_PUBLIC_GA_ID?.trim()
 const validGaId = gaMeasurementId && /^G-[A-Z0-9]+$/i.test(gaMeasurementId) ? gaMeasurementId : null
 
@@ -56,7 +55,7 @@ export const metadata: Metadata = {
     images: [SITE_OG_IMAGE],
   },
   robots: { index: true, follow: true },
-  ...(gscVerification ? { verification: { google: gscVerification } } : {}),
+  verification: { google: '3S2e2Mkl8mOUyFytv7svE8OCD-hviTvOAA5Ck4mmPqI' },
 }
 
 export default function Root({ children }: { children: React.ReactNode }) {
