@@ -4,23 +4,51 @@ import './premium-experience.css'
 import './navigation.css'
 import './devices.css'
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '')
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mustshine-website.vercel.app').replace(/\\/+$/, '')
+
+const officialSocialProfiles = [
+  'https://www.tiktok.com/@mustshine.gadgets',
+  'https://www.instagram.com/mustshine.gadgets/',
+]
 
 export const metadata = {
-  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+  metadataBase: new URL(siteUrl),
   title: 'Musthine Gadgets | Devices, Repairs and Clear Gadget Help in Ikeja',
-  description: 'Explore exact devices, check a used iPhone before you pay, or get clear repair guidance from Musthine Gadgets in Computer Village, Ikeja, Lagos.',
+  description: 'Explore available phones and gadgets, check a used iPhone before you pay, or get clear repair guidance from Musthine Gadgets in Computer Village, Ikeja, Lagos.',
   openGraph: {
     title: 'Musthine Gadgets | Gadget help, made clear',
-    description: 'Devices, used-phone checks and repair guidance from Computer Village, Ikeja, Lagos.',
+    description: 'Explore phones and gadgets, used-phone checks and repair guidance from Musthine Gadgets in Computer Village, Ikeja, Lagos.',
     siteName: 'Musthine Gadgets',
+    url: siteUrl,
     locale: 'en_NG',
     type: 'website',
-    images: [{ url: '/architecture-city-view.jpg', width: 1600, height: 2395, alt: 'A calm apartment interior beside a city-facing window' }],
   },
-  twitter: { card: 'summary_large_image', title: 'Musthine Gadgets | Gadget help, made clear', description: 'Devices, used-phone checks and repair guidance from Computer Village, Ikeja, Lagos.', images: ['/architecture-city-view.jpg'] },
+  twitter: {
+    card: 'summary',
+    title: 'Musthine Gadgets | Gadget help, made clear',
+    description: 'Phones, gadgets, used-phone checks and repair guidance in Ikeja, Lagos.',
+  },
+}
+
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Musthine Gadgets',
+  url: siteUrl,
+  description: 'Musthine Gadgets helps customers explore phones and gadgets, check used devices before buying, and get clear device repair guidance in Computer Village, Ikeja, Lagos, Nigeria.',
+  email: 'mustshinegadgets@gmail.com',
+  sameAs: officialSocialProfiles,
 }
 
 export default function Root({ children }: { children: React.ReactNode }) {
-  return <html lang="en-NG"><body>{children}</body></html>
+  const structuredData = JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c')
+
+  return (
+    <html lang="en-NG">
+      <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+        {children}
+      </body>
+    </html>
+  )
 }
