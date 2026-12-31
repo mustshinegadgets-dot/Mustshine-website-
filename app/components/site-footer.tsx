@@ -1,11 +1,16 @@
 import Link from 'next/link'
 import { generalWhatsappLink } from '../../lib/contact'
 
+const officialSocialLinks = [
+  { label: 'TikTok', href: 'https://www.tiktok.com/@mustshine.gadgets' },
+  { label: 'Instagram', href: 'https://www.instagram.com/mustshine.gadgets/' },
+]
+
 export default function SiteFooter() {
   return <footer className="site-footer">
     <div className="site-footer-main">
       <div className="site-footer-intro">
-        <img className="site-footer-logo" src="/mustshine-logo.png" alt="Mustshine Gadgets" width="656" height="176" loading="lazy" />
+        <img className="site-footer-logo" src="/mustshine-logo.png" alt="Musthine Gadgets" width="656" height="176" loading="lazy" />
         <p>Gadget help, made clear.</p>
       </div>
       <div className="site-footer-column">
@@ -21,7 +26,15 @@ export default function SiteFooter() {
         <a href="mailto:mustshinegadgets@gmail.com">mustshinegadgets@gmail.com</a>
         <a href={generalWhatsappLink}>WhatsApp Musthine ↗</a>
       </div>
+      <div className="site-footer-column">
+        <span className="site-footer-label">Follow Musthine</span>
+        {officialSocialLinks.map((social) => (
+          <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer">
+            Official Musthine {social.label} ↗
+          </a>
+        ))}
+      </div>
     </div>
-    <div className="site-footer-bottom"><span>© 2026 Musthine Gadgets</span><span>Computer Village · Ikeja · Lagos</span></div>
+    <div className="site-footer-bottom"><span>© {new Date().getFullYear()} Musthine Gadgets</span><span>Computer Village · Ikeja · Lagos</span></div>
   </footer>
 }
