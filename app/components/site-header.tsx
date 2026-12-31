@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { generalWhatsappLink } from '../../lib/contact'
+import { getVerifiedSocialProfiles } from '../../lib/site'
 
 type SiteHeaderProps = {
   actionHref?: string
@@ -11,6 +12,7 @@ type SiteHeaderProps = {
 
 export default function SiteHeader({ actionHref = generalWhatsappLink, actionLabel = 'WhatsApp us' }: SiteHeaderProps) {
   const pathname = usePathname()
+  const socialProfiles = getVerifiedSocialProfiles()
   const current = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
   const linkClass = (href: string) => current(href) ? 'site-nav-link is-current' : 'site-nav-link'
 
@@ -33,6 +35,9 @@ export default function SiteHeader({ actionHref = generalWhatsappLink, actionLab
         <Link className={linkClass('/check-before-you-pay')} href="/check-before-you-pay" aria-current={current('/check-before-you-pay') ? 'page' : undefined}><NavIcon name="check" /><span>Check before you pay</span><b aria-hidden="true">↗</b></Link>
         <Link className={linkClass('/request')} href="/request" aria-current={current('/request') ? 'page' : undefined}><NavIcon name="request" /><span>Request a gadget</span><b aria-hidden="true">↗</b></Link>
         <a href={actionHref}>{actionLabel} <span aria-hidden="true">↗</span></a>
+        {socialProfiles.map(profile => (
+          <a href={profile.url} target="_blank" rel="noopener noreferrer" key={profile.key}>Official {profile.label} <span aria-hidden="true">↗</span></a>
+        ))}
       </nav>
     </details>
   </header>

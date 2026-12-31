@@ -15,6 +15,8 @@ import SiteHeader from '../../components/site-header'
 import SiteFooter from '../../components/site-footer'
 import DeviceGallery from './device-gallery'
 import { pageMetadata } from '../../../lib/seo'
+import JsonLd from '../../components/json-ld'
+import { getBreadcrumbJsonLd, getProductJsonLd, getSiteUrl } from '../../../lib/site'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,10 +24,18 @@ type DetailProps = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: DetailProps) {
   const { id } = await params
+  const unit = await getAvailableUnit(id)
+  if (!unit) return pageMetadata(`/devices/${id}`, 'Device Unavailable | Musthine Gadgets', 'This exact unit is no longer available. Browse current devices from Musthine Gadgets in Computer Village, Ikeja, Lagos.', { noIndex: true })
+  const modelLabel = displayModel(unit)
+  const heading = [modelLabel, unit.storage].filter(Boolean).join(' — ')
+  const condition = getUnitConditionLabel(unit)
+  const description = `${heading}${condition ? ` — ${condition}` : ''}. Check the exact unit details and enquire with Musthine Gadgets in Computer Village, Ikeja, Lagos.`
+  const primaryImage = unit.media.find(media => media.is_primary) ?? unit.media[0]
   return pageMetadata(
     `/devices/${id}`,
-    'Exact Device Listing | Musthine Gadgets',
-    'See exact device photos, recorded condition and details from Musthine Gadgets in Computer Village, Ikeja, Lagos.',
+    `${heading} | Musthine Gadgets`,
+    description,
+    primaryImage?.url ? { image: primaryImage.url, imageAlt: `${heading} — available at Musthine Gadgets` } : undefined,
   )
 }
 
@@ -47,6 +57,27 @@ export default async function DeviceDetailPage({ params }: DetailProps) {
   const defects = getUnitDefects(unit)
   const formattedTests = formatTestResults(unit.test_results)
   const whatsappHref = whatsappForUnit(unit)
+  const siteUrl = getSiteUrl()
+  const unitUrl = siteUrl ? `${siteUrl}/devices/${unit.id}` : `/devices/${unit.id}`
+  const primaryImage = unit.media.find(media => media.is_primary) ?? unit.media[0]
+  const productJsonLd = getProductJsonLd({
+    name: heading,
+    description: unit.description,
+    brand: unit.model.brand,
+    model: unit.model.name,
+    color: unit.colour,
+    storage: unit.storage,
+    condition: conditionLabel,
+    price: unit.price_naira,
+    image: primaryImage?.url,
+    available: unit.status === 'available',
+    url: unitUrl,
+  })
+  const breadcrumbs = getBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Available devices', path: '/devices' },
+    { name: heading, path: `/devices/${unit.id}` },
+  ])
 
   // Extra attributes not already represented by SIM config, network status, or defects
   const simLower = simLabel?.toLowerCase() ?? ''
@@ -64,6 +95,8 @@ export default async function DeviceDetailPage({ params }: DetailProps) {
 
   return (
     <main className="site-shell catalog-page detail-page">
+      <JsonLd data={breadcrumbs} />
+      <JsonLd data={productJsonLd} />
       <SiteHeader actionHref={whatsappHref} actionLabel="Enquire on WhatsApp" />
       <div className="detail-back">
         <Link className="back-link" href="/devices">← All available devices</Link>
