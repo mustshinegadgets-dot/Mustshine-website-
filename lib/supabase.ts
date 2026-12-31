@@ -2,6 +2,23 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 let client: SupabaseClient | undefined
 
+function firstNonEmpty(...values: Array<string | undefined>): string | undefined {
+  for (const value of values) {
+    const trimmed = value?.trim()
+    if (trimmed) return trimmed
+  }
+  return undefined
+}
+
+function detectPrefixedSupabaseEnvNames(): string[] {
+  if (typeof window !== 'undefined' || typeof process === 'undefined') return []
+  return Object.keys(process.env)
+    .filter(name =>
+      /(?:^|_)SUPABASE_(?:URL|PUBLISHABLE(?:_DEFAULT)?_KEY|ANON_KEY|KEY)$/i.test(name),
+    )
+    .sort()
+}
+
 /** Initialize Supabase only when an operation actually needs it.
  *
  * App Router evaluates imported modules while collecting route data. Creating
@@ -11,22 +28,42 @@ let client: SupabaseClient | undefined
 export function getSupabaseClient(): SupabaseClient {
   if (client) return client
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-    ?? process.env.SUPABASE_PUBLISHABLE_KEY
-    ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    ?? process.env.SUPABASE_ANON_KEY
-    ?? process.env.NEXT_PUBLIC_SUPABASE_KEY
+  // Keep every NEXT_PUBLIC_* lookup static so Next.js inlines them into browser bundles.
+  const supabaseUrl = firstNonEmpty(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.SUPABASE_URL,
+  )
+
+  const supabaseKey = firstNonEmpty(
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    process.env.NEXT_PUBLIC_SUPABASE_KEY,
+    process.env.SUPABASE_PUBLISHABLE_KEY,
+    process.env.SUPABASE_PUBLISHABLE_DEFAULT_KEY,
+    process.env.SUPABASE_ANON_KEY,
+    process.env.SUPABASE_KEY,
+  )
 
   const missing = [
-    !supabaseUrl ? 'NEXT_PUBLIC_SUPABASE_URL (or SUPABASE_URL)' : null,
+    !supabaseUrl ? 'NEXT_PUBLIC_SUPABASE_URL (or server-side SUPABASE_URL)' : null,
     !supabaseKey
-      ? 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_ANON_KEY, or NEXT_PUBLIC_SUPABASE_KEY)'
+      ? 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY, NEXT_PUBLIC_SUPABASE_KEY, SUPABASE_PUBLISHABLE_KEY, SUPABASE_PUBLISHABLE_DEFAULT_KEY, SUPABASE_ANON_KEY, or SUPABASE_KEY)'
       : null,
   ].filter(Boolean)
 
   if (missing.length) {
-    throw new Error(`Supabase is required for this operation, but the following environment variable(s) are missing: ${missing.join('; ')}. Add the URL and a publishable/anon key in the deployment environment.`)
+    const isBrowser = typeof window !== 'undefined'
+    const detectedNames = detectPrefixedSupabaseEnvNames()
+    const detectedHint = detectedNames.length
+      ? ` Detected Supabase-like variable name(s) in this runtime: ${detectedNames.join(', ')}. If your Vercel integration added a custom prefix, rename or map them to NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.`
+      : ''
+    const browserHint = isBrowser
+      ? ' Note: browser routes such as /admin can only read variables prefixed with NEXT_PUBLIC_*.'
+      : ''
+    throw new Error(
+      `Supabase configuration missing: ${missing.join('; ')}.${browserHint}${detectedHint}`,
+    )
   }
 
   client = createClient(supabaseUrl!, supabaseKey!)

@@ -9,11 +9,11 @@ export const dynamic = 'force-dynamic'
 export const metadata = pageMetadata('/devices', 'Phones, Laptops and Gadgets in Ikeja | Musthine Gadgets', 'Browse available exact units from Musthine Gadgets in Computer Village, Ikeja. Check real photos, device condition, recorded details and current prices.')
 
 export default async function DevicesPage() {
-  const { units, failed } = await getAvailableUnits()
+  const { units, failed, errorMessage } = await getAvailableUnits()
   return <main className="site-shell catalog-page">
     <SiteHeader />
-    <section className="catalog-intro"><div><Link className="back-link" href="/">← Back home</Link><p className="kicker">Exact units / Not catalogue pictures</p><h1>See the <em>actual</em> device.</h1><p className="hero-lede">Real photos, visible marks, battery health and test results. Pick the exact unit you want to ask about.</p></div><aside className="catalog-proof"><span>01</span><p>Every live listing is an exact unit with a Musthine reference.</p></aside></section>
-    <section className="catalog-section" aria-labelledby="catalog-heading"><div className="section-heading"><div><p className="kicker">Current shelf</p><h2 id="catalog-heading">Available devices</h2></div><p className="section-note">Stock is updated by the Musthine team. A sold unit is removed from this view.</p></div><CatalogBrowser units={units} failed={failed} /></section>
+    <section className="catalog-intro"><div><Link className="back-link" href="/">← Back home</Link><p className="kicker">Exact units / Verified inventory</p><h1>See the <em>actual</em> device.</h1><p className="hero-lede">Real photos, clear condition grades, SIM and network status, known defects, and transparent naira pricing.</p></div><aside className="catalog-proof"><span>01</span><p>Every live listing is a verified available unit with a Musthine reference.</p></aside></section>
+    <section className="catalog-section" aria-labelledby="catalog-heading"><div className="section-heading"><div><p className="kicker">Current shelf</p><h2 id="catalog-heading">Available devices</h2></div><p className="section-note">Search and filter live inventory. Drafts and sold units never appear here.</p></div><CatalogBrowser units={units} failed={failed} errorMessage={errorMessage} /></section>
     <SiteFooter />
   </main>
 }

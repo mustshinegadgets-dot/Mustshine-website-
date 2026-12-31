@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { DeviceIllustration, type PhoneView } from '../components/device-illustration'
+import Phone3D from '../components/phone-3d'
 import { phoneCheckSteps, type PhoneCheckStep } from '../../lib/phone-check'
 import { whatsappLink } from '../../lib/contact'
 
@@ -19,49 +20,16 @@ const viewNames: { view: PhoneView; label: string }[] = [
 
 function InspectionModel({ step, device }: { step: PhoneCheckStep; device: DeviceType }) {
   const [view, setView] = useState<PhoneView>(step.view)
-  const [tilt, setTilt] = useState({ x: 0, y: 0 })
-  const startX = useRef<number | null>(null)
 
   useEffect(() => setView(step.view), [step.id, step.view])
 
-  function pointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-      startX.current = event.clientX
-      event.currentTarget.setPointerCapture(event.pointerId)
-    }
-  }
-
-  function pointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (startX.current === null || event.pointerType === 'touch') return
-    const bounds = event.currentTarget.getBoundingClientRect()
-    setTilt({
-      x: Math.round(((event.clientY - bounds.top) / bounds.height - 0.5) * -5),
-      y: Math.round(((event.clientX - bounds.left) / bounds.width - 0.5) * 8),
-    })
-  }
-
-  function pointerUp(event: PointerEvent<HTMLDivElement>) {
-    if (startX.current === null) return
-    const distance = event.clientX - startX.current
-    if (Math.abs(distance) > 35) {
-      const current = viewNames.findIndex(item => item.view === view)
-      const direction = distance < 0 ? 1 : -1
-      setView(viewNames[(current + direction + viewNames.length) % viewNames.length].view)
-    }
-    startX.current = null
-    setTilt({ x: 0, y: 0 })
-  }
-
   return <div className="inspection-visual">
     <div className="inspection-visual-label"><span>DEVICE VIEW</span><strong>{viewNames.find(item => item.view === view)?.label} / {step.number}</strong></div>
-    <div className={`inspection-device-stage inspection-device-${step.area}`} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={() => { startX.current = null }}>
+    <div className={`inspection-device-stage inspection-device-${step.area}`}>
       <div className="inspection-device-grid" aria-hidden="true" />
-      <div className="inspection-device-shadow" aria-hidden="true" />
-      <div className="inspection-device-object" style={{ '--inspect-tilt-x': `${tilt.x}deg`, '--inspect-tilt-y': `${tilt.y}deg` } as CSSProperties}>
-        <DeviceIllustration kind="phone" view={view} focus={step.area} label={`${device === 'iphone' ? 'iPhone' : 'Android phone'} ${viewNames.find(item => item.view === view)?.label.toLowerCase()} view; ${step.title.toLowerCase()} area highlighted`} />
-      </div>
+      <Phone3D className="inspection-device-object" view={view} focus={step.area} loadWhenVisible label={`Generic three-dimensional ${device === 'iphone' ? 'iPhone' : 'Android phone'} inspection model, ${viewNames.find(item => item.view === view)?.label.toLowerCase()} view. ${step.title} area highlighted. Drag to rotate.`} fallback={<DeviceIllustration kind="phone" view={view} focus={step.area} label={`${device === 'iphone' ? 'iPhone' : 'Android phone'} ${viewNames.find(item => item.view === view)?.label.toLowerCase()} view; ${step.title.toLowerCase()} area highlighted`} />} />
       <span className="inspection-focus-label">{step.area === 'software' ? 'SCREEN / SETTINGS' : `${step.area.toUpperCase()} / AREA TO CHECK`}</span>
-      <span className="inspection-drag-hint">Drag to turn · or choose a view below</span>
+      <span className="inspection-drag-hint">Drag to rotate · or choose a view below</span>
     </div>
     <div className="inspection-view-controls" role="group" aria-label="Phone model view">
       {viewNames.map(item => <button type="button" key={item.view} aria-pressed={view === item.view} onClick={() => setView(item.view)}>{item.label}</button>)}
