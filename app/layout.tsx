@@ -4,7 +4,7 @@ import './premium-experience.css'
 import './navigation.css'
 import './devices.css'
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mustshine-website.vercel.app').replace(/\\/+$/, '')
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mustshine-website.vercel.app').replace(/\/+$/, '')
 
 const officialSocialProfiles = [
   'https://www.tiktok.com/@mustshine.gadgets',
