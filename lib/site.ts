@@ -8,6 +8,12 @@ export const SITE_EMAIL = 'mustshinegadgets@gmail.com'
 export const SITE_PHONE_E164 = '+2348066025051'
 export const SITE_LOCALE = 'en_NG'
 export const SITE_OG_IMAGE = '/og-mustshine.png'
+export const SITE_PRODUCTION_URL = 'https://mustshine-website.vercel.app'
+
+const officialSocialProfiles: SocialProfile[] = [
+  { key: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@mustshine.gadgets' },
+  { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/mustshine.gadgets/' },
+]
 
 /**
  * Location listed in the existing footer & homepage. Owner should verify
@@ -36,19 +42,17 @@ function cleanHttpUrl(value: string | undefined): string | null {
 }
 
 /**
- * Official production origin from NEXT_PUBLIC_SITE_URL.
- * Intentionally ignores *.vercel.app preview domains so preview builds never
- * emit non-production canonical URLs or sitemaps.
+ * The owner-confirmed production origin is the fallback. Other Vercel
+ * deployment URLs are rejected so preview deployments cannot become canonical.
  */
 export function getSiteUrl(): string | null {
-  const url = cleanHttpUrl(process.env.NEXT_PUBLIC_SITE_URL)
-  if (!url) return null
+  const url = cleanHttpUrl(process.env.NEXT_PUBLIC_SITE_URL) ?? SITE_PRODUCTION_URL
   try {
     const hostname = new URL(url).hostname.toLowerCase()
-    if (hostname.endsWith('.vercel.app')) return null
+    if (hostname.endsWith('.vercel.app') && url !== SITE_PRODUCTION_URL) return SITE_PRODUCTION_URL
     return url
   } catch {
-    return null
+    return SITE_PRODUCTION_URL
   }
 }
 
@@ -61,9 +65,7 @@ export function absoluteUrl(path: string): string | null {
 }
 
 /**
- * Verified official social profiles configured via environment variables.
- * Never hardcode or invent usernames. When unset, social links and `sameAs`
- * entries are omitted cleanly.
+ * Official profiles confirmed in the repository's owner-authored changes.
  */
 export type SocialProfile = {
   key: 'tiktok' | 'instagram'
@@ -72,13 +74,7 @@ export type SocialProfile = {
 }
 
 export function getVerifiedSocialProfiles(): SocialProfile[] {
-  const profiles: SocialProfile[] = []
-  const tiktok = cleanHttpUrl(process.env.NEXT_PUBLIC_TIKTOK_URL)
-  const instagram = cleanHttpUrl(process.env.NEXT_PUBLIC_INSTAGRAM_URL)
-
-  if (tiktok) profiles.push({ key: 'tiktok', label: 'TikTok', url: tiktok })
-  if (instagram) profiles.push({ key: 'instagram', label: 'Instagram', url: instagram })
-  return profiles
+  return officialSocialProfiles
 }
 
 export function getOrganizationJsonLd() {

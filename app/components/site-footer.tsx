@@ -7,7 +7,7 @@ export default function SiteFooter() {
   return <footer className="site-footer">
     <div className="site-footer-main">
       <div className="site-footer-intro">
-        <img className="site-footer-logo" src="/mustshine-logo.png" alt="Mustshine Gadgets" width="656" height="176" loading="lazy" />
+        <img className="site-footer-logo" src="/mustshine-logo.png" alt="Musthine Gadgets" width="656" height="176" loading="lazy" />
         <p>Gadget help, made clear.</p>
         <p className="site-footer-description">Phone and gadget sales, used-device checks and practical repair guidance from Computer Village, Ikeja, Lagos.</p>
       </div>
@@ -30,6 +30,6 @@ export default function SiteFooter() {
         ))}
       </div>
     </div>
-    <div className="site-footer-bottom"><span>© 2026 Musthine Gadgets</span><span>Computer Village · Ikeja · Lagos</span></div>
+    <div className="site-footer-bottom"><span>© {new Date().getFullYear()} Musthine Gadgets</span><span>Computer Village · Ikeja · Lagos</span></div>
   </footer>
 }
