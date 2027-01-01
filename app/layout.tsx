@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     images: [SITE_OG_IMAGE],
   },
   robots: { index: true, follow: true },
-  verification: { google: '3S2e2Mkl8mOUyFytv7svE8OCD-hviTvOAA5Ck4mmPqI' },
+  verification: { google: "WPKFOQvE_e2qYUqepVpoaAHMkizi6ddiKBOumJR6SBY" },
 }
 
 export default function Root({ children }: { children: React.ReactNode }) {
